@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { footer, org } from "@/content/site";
+import { footer, org, transparency, trust } from "@/content/site";
 
 export default function Footer() {
   const link = "transition-colors hover:text-white";
@@ -43,6 +43,14 @@ export default function Footer() {
         <div className="mt-12 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/10 pt-6 text-xs text-white/60">
           <span>CUIT {org.cuit}</span>
           <span>Personería jurídica {org.personeria}</span>
+          {transparency.reportUrl ? (
+            <a className={link} href={transparency.reportUrl}>
+              {transparency.reportLabel}
+            </a>
+          ) : (
+            <span>{transparency.reportLabel} (enlace a confirmar)</span>
+          )}
+          {trust.showUniversityCredit && <span>{trust.universityCredit}</span>}
         </div>
       </div>
     </footer>

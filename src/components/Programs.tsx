@@ -26,10 +26,11 @@ export default function Programs() {
               <span className="tabular text-sm font-medium text-muted">0{i + 1}</span>
               <h3 className="font-display text-xl font-bold">{p.name}</h3>
             </div>
-            <p className="mt-3 leading-relaxed text-muted">{p.description}</p>
+            <p className="mt-3 leading-relaxed">{p.description}</p>
+            <p className="mt-2 text-sm text-muted italic">{p.details}</p>
             <p className="mt-4 text-[15px] leading-relaxed">
-              <span className="font-semibold text-brand">Qué financia tu aporte. </span>
-              {p.funds}
+              <span className="tabular font-display text-lg font-semibold text-brand">${p.share}</span>
+              <span className="text-muted"> de cada $100 que donás</span>
             </p>
           </li>
         ))}

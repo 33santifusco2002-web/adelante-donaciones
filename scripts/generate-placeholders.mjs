@@ -33,8 +33,8 @@ mkdirSync(out("programas"), { recursive: true });
 mkdirSync(out("testimonios"), { recursive: true });
 
 await jpg("hero.jpg", { w: 1600, h: 1200, tones: ["#C9A77A", "#8C6A45", "#3E3424"], light: [0.7, 0.25], caption: "FOTO · ACTIVIDAD EN EL BARRIO" });
-await jpg("programas/etec.jpg", { w: 900, h: 675, tones: ["#B9B39A", "#7D7A5E", "#3E3F2E"], caption: "FOTO · TALLER ETEC" });
-await jpg("programas/mentes-curiosas.jpg", { w: 900, h: 675, tones: ["#D9BE8E", "#A9834F", "#5A4428"], light: [0.6, 0.3], caption: "FOTO · MENTES CURIOSAS" });
+await jpg("programas/primero-abc-123.jpg", { w: 900, h: 675, tones: ["#B9B39A", "#7D7A5E", "#3E3F2E"], caption: "FOTO · PRIMERO ABC 123" });
+await jpg("programas/jornadas-recreativas.jpg", { w: 900, h: 675, tones: ["#D9BE8E", "#A9834F", "#5A4428"], light: [0.6, 0.3], caption: "FOTO · JORNADAS RECREATIVAS" });
 await jpg("programas/adelante-futuro.jpg", { w: 900, h: 675, tones: ["#D6B3A0", "#A07560", "#553A2E"], light: [0.4, 0.2], caption: "FOTO · ADELANTE FUTURO" });
 const faces = [["#CDB08F", "#94714F", "#4E3B29"], ["#B7B89F", "#7B7D63", "#3F4131"], ["#D4BBA2", "#A0806A", "#58443A"]];
 for (const [i, t] of faces.entries()) await jpg(`testimonios/${i + 1}.jpg`, { w: 240, h: 240, tones: t, light: [0.5, 0.35] });

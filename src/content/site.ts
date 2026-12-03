@@ -8,16 +8,40 @@
  * Los montos van en pesos argentinos, sin puntos ni símbolos (20000, no "$20.000").
  */
 
+import { formatARS } from "@/lib/format";
+
 export type Frequency = "mensual" | "unica";
 
 export type AmountOption = {
   value: number;
-  /** Lo que se ve debajo del monto en el botón (corto). */
-  impact: string;
-  /** Frase de impacto dinámica que aparece al elegir el monto. */
-  impactLong: string;
   /** Muestra la etiqueta "Más elegido" y lo preselecciona. */
   featured?: boolean;
+};
+
+/**
+ * Reparto de cada donación entre los programas, según el informe de Prácticas
+ * (distribución del costo de los programas relevados). Deben sumar 100.
+ */
+export const fundSplit = [
+  { program: "Primero ABC 123", percent: 65, what: "el apoyo escolar de Primero ABC 123", color: "#0F2E1B" },
+  { program: "Jornadas Recreativas", percent: 27, what: "las jornadas deportivas y recreativas con merienda", color: "#0B7A1E" },
+  { program: "Adelante Futuro", percent: 8, what: "los talleres de Adelante Futuro", color: "#FFCC00" },
+];
+
+const share = (amount: number, percent: number) => formatARS(Math.round((amount * percent) / 100));
+
+/** Texto corto debajo de cada monto. */
+export const impactShort = (amount: number) => `${share(amount, fundSplit[0].percent)} al apoyo escolar`;
+
+/**
+ * Frase de impacto que cambia con el monto: reparte el aporte según fundSplit.
+ * PENDIENTE: cuando exista el costo por beneficiario, sumar equivalencias
+ * concretas (ej.: "un chico en apoyo escolar durante un mes").
+ */
+export const impactLong = (amount: number, frequency: Frequency) => {
+  const [a, b, c] = fundSplit.map((p) => share(amount, p.percent));
+  const period = frequency === "mensual" ? " por mes" : "";
+  return `Con ${formatARS(amount)}${period}, ${a} sostienen ${fundSplit[0].what}, ${b} ${fundSplit[1].what} y ${c} ${fundSplit[2].what}.`;
 };
 
 export const org = {
@@ -35,16 +59,17 @@ export const org = {
   neighborhoods: 4,
   // PENDIENTE: confirmar e-mail de contacto
   email: "contacto@adelante.org.ar",
-  // PENDIENTE: CUIT de la Asociación Civil
-  cuit: "a confirmar",
+  cuit: "30-71649457-4",
   // PENDIENTE: número de personería jurídica (DPPJ)
   personeria: "a confirmar",
   // PENDIENTE: ¿la donación es deducible de Ganancias? (art. 81 inc. c, exención AFIP/ARCA)
   deducible: null as boolean | null,
-  // PENDIENTE: cantidad real de voluntarios (valor de ejemplo)
-  volunteers: 60,
-  // PENDIENTE: años de trabajo en los barrios (valor de ejemplo)
-  years: 8,
+  volunteers: 120,
+  founded: 2016,
+  /** Años de trabajo, calculados desde la fundación. */
+  get years() {
+    return new Date().getFullYear() - this.founded;
+  },
 };
 
 export const seo = {
@@ -85,60 +110,21 @@ export const donation = {
   otherAmountPlaceholder: "Ingresá el monto",
   // PENDIENTE: monto mínimo para "Otro monto" (provisorio)
   minAmount: 3000,
-  otherImpactLong:
-    "Tu aporte se suma a los programas de Adelante en los 4 barrios: útiles, becas, talleres y acompañamiento a las familias.",
 
-  // Montos mensuales: CONFIRMADOS
+  // Montos mensuales: CONFIRMADOS. El impacto se calcula con fundSplit (impactShort / impactLong).
   amounts: {
-    mensual: [
-      {
-        value: 5000,
-        impact: "Útiles para un chico por mes",
-        impactLong: "Con $5.000 por mes, un chico tiene todos los útiles que necesita para ir a la escuela.",
-      },
-      {
-        value: 10000,
-        impact: "Medio kit escolar",
-        impactLong: "Con $10.000 por mes cubrís medio kit escolar: cuadernos, lápices y mochila para empezar el año.",
-      },
-      {
-        value: 20000,
-        impact: "Un kit escolar",
-        impactLong: "Con $20.000 por mes, un chico arranca el año con su kit escolar completo.",
-        featured: true,
-      },
-      {
-        value: 40000,
-        impact: "Beca de estimulación temprana",
-        impactLong:
-          "Con $40.000 por mes becás a un nene o una nena en el programa de estimulación temprana de primeras infancias.",
-      },
-    ],
-    // PENDIENTE: montos de donación única e impactos (provisorios, de ejemplo)
-    unica: [
-      {
-        value: 10000,
-        impact: "Materiales para un taller",
-        impactLong: "Con $10.000 cubrís los materiales de un taller de oficios para jóvenes del barrio.",
-      },
-      {
-        value: 25000,
-        impact: "Un kit escolar y más",
-        impactLong: "Con $25.000, un chico empieza las clases con su kit escolar completo y libros de lectura.",
-        featured: true,
-      },
-      {
-        value: 50000,
-        impact: "Un mes de apoyo escolar",
-        impactLong: "Con $50.000 sostenés un mes de apoyo escolar para un grupo de chicos de primaria.",
-      },
-      {
-        value: 100000,
-        impact: "Equipar un espacio",
-        impactLong: "Con $100.000 equipás un espacio de primeras infancias con juegos y materiales didácticos.",
-      },
-    ],
+    mensual: [{ value: 5000 }, { value: 10000 }, { value: 20000, featured: true }, { value: 40000 }],
+    // PENDIENTE: montos de donación única (provisorios)
+    unica: [{ value: 10000 }, { value: 25000, featured: true }, { value: 50000 }, { value: 100000 }],
   } satisfies Record<Frequency, AmountOption[]>,
+
+  // Botón "Doná desde el exterior": queda oculto hasta habilitar PayPal.
+  abroad: {
+    // PENDIENTE: poner en true cuando la cuenta de PayPal esté habilitada y cargar la URL.
+    enabled: false,
+    label: "Doná desde el exterior",
+    url: "", // PENDIENTE: link de donación de PayPal
+  },
 
   continueButton: (amount: string, frequency: Frequency) =>
     frequency === "mensual" ? `Continuar con ${amount} por mes` : `Continuar con ${amount}`,
@@ -184,88 +170,75 @@ export const impactBar = {
   items: [
     { value: `${org.families}+`, label: "familias acompañadas" },
     { value: `${org.neighborhoods}`, label: "barrios de la periferia" },
-    { value: `${org.volunteers}`, label: "voluntarios" }, // PENDIENTE (ejemplo)
-    { value: `${org.years}`, label: "años en los barrios" }, // PENDIENTE (ejemplo)
+    { value: `${org.volunteers}+`, label: "voluntarios" },
+    { value: `${org.years}`, label: `años de trabajo (desde ${org.founded})` },
   ],
 };
 
-// PENDIENTE: textos de los programas (ejemplos verosímiles) y fotos reales
+// Programas costeados en el informe de Prácticas.
+// PENDIENTE: descripción ampliada, alcance (sin inventar beneficiarios) y fotos reales.
 export const programs = {
   eyebrow: "Programas",
-  intro: "Trabajamos con cada familia de forma integral: desde los primeros años hasta el primer empleo.",
+  intro: "Tu aporte se reparte entre los tres programas que sostiene Adelante en los barrios.",
   title: "Tu aporte llega a tres programas",
   items: [
     {
-      id: "etec",
-      name: "ETEC",
-      image: "/programas/etec.jpg",
-      imageAlt: "Jóvenes en un taller de capacitación",
-      description:
-        "Capacitación en oficios y acompañamiento para que jóvenes y adultos del barrio consigan trabajo o arranquen su propio emprendimiento.",
-      funds: "Herramientas, materiales y docentes de los talleres.",
+      id: "primero-abc-123",
+      name: "Primero ABC 123",
+      image: "/programas/primero-abc-123.jpg",
+      imageAlt: "Espacio de apoyo escolar de Primero ABC 123",
+      description: "Apoyo escolar para chicos de los barrios.",
+      details: "Edades, frecuencia y alcance: a confirmar",
+      share: 65,
     },
     {
-      id: "mentes-curiosas",
-      name: "Mentes Curiosas",
-      image: "/programas/mentes-curiosas.jpg",
-      imageAlt: "Chicos haciendo tareas con una voluntaria",
-      description:
-        "Apoyo escolar y alfabetización para chicos de primaria, con voluntarios que los acompañan semana a semana.",
-      funds: "Kits escolares, libros y la merienda de cada encuentro.",
+      id: "jornadas-recreativas",
+      name: "Jornadas Recreativas",
+      image: "/programas/jornadas-recreativas.jpg",
+      imageAlt: "Jornada deportiva y recreativa en el barrio",
+      description: "Jornadas deportivas y recreativas con merienda.",
+      details: "Frecuencia y alcance: a confirmar",
+      share: 27,
     },
     {
       id: "adelante-futuro",
       name: "Adelante Futuro",
       image: "/programas/adelante-futuro.jpg",
-      imageAlt: "Nenes pequeños jugando con materiales didácticos",
-      description:
-        "Estimulación temprana para primeras infancias y acompañamiento a sus familias en los primeros años.",
-      funds: "Becas, juegos didácticos y profesionales especializados.",
+      imageAlt: "Taller para adolescentes de Adelante Futuro",
+      description: "Talleres para adolescentes.",
+      details: "Temáticas, frecuencia y alcance: a confirmar",
+      share: 8,
     },
   ],
 };
 
-// PENDIENTE: testimonios reales. Estos son EJEMPLOS con nombres de pila genéricos.
+// PENDIENTE: testimonios reales (con nombre de pila, foto y autorización). No se inventan.
 export const testimonials = {
   eyebrow: "Voces del barrio",
   title: "Lo que nos cuentan",
-  note: "Testimonios de ejemplo",
+  note: "Testimonios a confirmar",
   items: [
-    {
-      name: "Laura",
-      role: "Mamá del barrio (ejemplo)",
-      image: "/testimonios/1.jpg",
-      quote: "Mi hijo empezó a ir a Mentes Curiosas y ahora le gusta leer. Antes no quería ni abrir un libro.",
-    },
-    {
-      name: "Martín",
-      role: "Egresado de ETEC (ejemplo)",
-      image: "/testimonios/2.jpg",
-      quote: "Hice el taller de electricidad y hoy trabajo por mi cuenta. Me dieron herramientas y confianza.",
-    },
-    {
-      name: "Sofía",
-      role: "Donante mensual (ejemplo)",
-      image: "/testimonios/3.jpg",
-      quote: "Dono todos los meses porque veo en qué se usa la plata. Es poco para mí y mucho para ellos.",
-    },
+    { name: "Nombre a confirmar", role: "Primero ABC 123", image: "/testimonios/1.jpg", quote: "Testimonio a confirmar con Adelante." },
+    { name: "Nombre a confirmar", role: "Jornadas Recreativas", image: "/testimonios/2.jpg", quote: "Testimonio a confirmar con Adelante." },
+    { name: "Nombre a confirmar", role: "Adelante Futuro", image: "/testimonios/3.jpg", quote: "Testimonio a confirmar con Adelante." },
   ],
 };
 
-// PENDIENTE: porcentajes reales de uso de fondos (ejemplo, deben sumar 100)
+// Datos del informe de Prácticas (Objetivo 3).
 export const transparency = {
   eyebrow: "Transparencia",
   title: "En qué usamos cada peso",
-  intro: "Publicamos en qué se usan los fondos. Así se distribuyó lo recaudado el último año (ejemplo):",
-  items: [
-    { label: "Programas educativos", percent: 50, color: "#0F2E1B" },
-    { label: "Primeras infancias", percent: 25, color: "#0B7A1E" },
-    { label: "Trabajo y oficios", percent: 15, color: "#8DB596" },
-    { label: "Gastos operativos", percent: 10, color: "#FFCC00" },
-  ],
-  reportLabel: "Ver informe de impacto",
-  // PENDIENTE: link al informe de impacto
-  reportUrl: "#",
+  intro: "Distribución del costo de los programas relevados:",
+  phrase:
+    "De cada $100 que donás, $65 sostienen el apoyo escolar de Primero ABC 123, $27 las jornadas deportivas y recreativas con merienda y $8 los talleres de Adelante Futuro.",
+  items: fundSplit.map((p) => ({ label: p.program, percent: p.percent, color: p.color })),
+  sroi: {
+    value: "$47",
+    text: "Cada peso invertido en Adelante Futuro genera un valor social estimado de $47 (SROI 47,22:1).",
+  },
+  reportLabel: "Ver informe de costos e impacto",
+  // PENDIENTE: URL del informe de costos e impacto. Mientras esté vacía se muestra "(enlace a confirmar)".
+  reportUrl: "",
 };
 
 export const faq = {
@@ -291,7 +264,8 @@ export const faq = {
     },
     {
       q: "¿Puedo donar desde el exterior?",
-      a: "Sí, con tarjetas emitidas fuera de Argentina a través de Mercado Pago. Si tenés algún problema, escribinos por WhatsApp y te ayudamos.",
+      // PENDIENTE: verificar si Mercado Pago acepta tarjetas extranjeras / habilitar PayPal
+      a: "Estamos habilitando una opción para donar desde el exterior. Mientras tanto, escribinos y te indicamos cómo hacerlo.",
     },
   ],
 };
@@ -302,6 +276,12 @@ export const footer = {
     { label: "Política de privacidad", href: "#" }, // PENDIENTE
     { label: "Dar de baja mi aporte", href: "/baja" },
   ],
+};
+
+export const trust = {
+  // Requiere aval de la cátedra antes de activarlo (poner en true).
+  showUniversityCredit: false,
+  universityCredit: "Proyecto desarrollado con estudiantes de la FCEyS – UNMDP",
 };
 
 export const sticky = { label: "Donar ahora" };

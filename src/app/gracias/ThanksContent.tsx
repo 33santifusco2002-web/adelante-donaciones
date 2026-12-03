@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { donation as copy, thanks, type Frequency } from "@/content/site";
+import { donation as copy, impactLong, thanks, type Frequency } from "@/content/site";
 import { ArrowRightIcon, CheckIcon, WhatsAppIcon } from "@/components/Icons";
 import { track } from "@/lib/analytics";
 import { STORAGE } from "@/lib/donation";
@@ -43,7 +43,7 @@ export default function ThanksContent({ siteUrl }: { siteUrl: string }) {
   if (!info) return <div className="min-h-[70vh]" />;
 
   const amountLabel = formatARS(info.amount);
-  const impact = copy.amounts[info.frequency].find((a) => a.value === info.amount)?.impactLong;
+  const impact = info.amount > 0 ? impactLong(info.amount, info.frequency) : "";
   const shareUrl = `https://wa.me/?text=${encodeURIComponent(thanks.shareText(siteUrl))}`;
   const monthlyAmount = copy.amounts.mensual.find((a) => a.featured)!.value;
   const today = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date());

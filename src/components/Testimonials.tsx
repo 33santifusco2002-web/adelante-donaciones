@@ -16,7 +16,7 @@ export default function Testimonials() {
         </div>
         <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {testimonials.items.map((t) => (
-            <li key={t.name}>
+            <li key={t.role}>
               <figure className="flex h-full flex-col border-t-2 border-ink pt-6">
                 <blockquote className="flex-1 font-display text-xl leading-snug font-semibold tracking-tight text-pretty">
                   “{t.quote}”

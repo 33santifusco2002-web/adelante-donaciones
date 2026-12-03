@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { donation as copy, org, type Frequency } from "@/content/site";
+import { donation as copy, impactLong, impactShort, org, transparency, trust, type Frequency } from "@/content/site";
 import { track } from "@/lib/analytics";
 import { EMAIL_RE, STORAGE, UTM_KEYS, type Attribution } from "@/lib/donation";
 import { formatARS, formatThousands, parseAmount } from "@/lib/format";
@@ -102,10 +102,10 @@ export default function DonationForm() {
   const amount = d.selection === "otro" ? parseAmount(d.other) : d.selection;
   const amountLabel = formatARS(amount);
   const perMonth = d.frequency === "mensual";
-  const impactText = useMemo(() => {
-    if (d.selection !== "otro") return options.find((o) => o.value === d.selection)?.impactLong ?? "";
-    return copy.otherImpactLong;
-  }, [d.selection, options]);
+  const impactText = useMemo(
+    () => (amount > 0 ? impactLong(amount, d.frequency) : transparency.phrase),
+    [amount, d.frequency]
+  );
 
   const update = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
 
@@ -281,7 +281,7 @@ export default function DonationForm() {
                       <SelectedMark on={on} />
                       {o.featured && <span className="mb-auto text-[10px] font-bold tracking-[0.12em] text-brand uppercase">{copy.featuredBadge}</span>}
                       <span className="tabular mt-3 font-display text-[22px] leading-none font-bold tracking-tight">{formatARS(o.value)}</span>
-                      <span className="mt-1.5 text-[13px] leading-snug text-muted">{o.impact}</span>
+                      <span className="mt-1.5 text-[13px] leading-snug text-muted">{impactShort(o.value)}</span>
                     </span>
                   </label>
                 );
@@ -349,6 +349,34 @@ export default function DonationForm() {
               {perMonth && `. ${copy.cancelAnytime}.`}
             </span>
           </p>
+
+          {copy.abroad.enabled && copy.abroad.url && (
+            <a
+              href={copy.abroad.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("donate_abroad_click")}
+              className="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg border border-ink px-5 text-[15px] font-semibold transition-colors hover:bg-ink hover:text-white"
+            >
+              {copy.abroad.label}
+            </a>
+          )}
+
+          <div className="mt-5 border-t border-line pt-4 text-center text-[12px] leading-relaxed text-muted">
+            <p>
+              {org.legalName} · CUIT {org.cuit}
+            </p>
+            <p>
+              {transparency.reportUrl ? (
+                <a href={transparency.reportUrl} className="font-medium text-ink underline underline-offset-2">
+                  {transparency.reportLabel}
+                </a>
+              ) : (
+                <span>{transparency.reportLabel} (enlace a confirmar)</span>
+              )}
+            </p>
+            {trust.showUniversityCredit && <p className="mt-1">{trust.universityCredit}</p>}
+          </div>
         </form>
       ) : (
         <form onSubmit={submit} noValidate className="animate-fade-up">

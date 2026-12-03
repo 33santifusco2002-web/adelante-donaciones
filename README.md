@@ -31,7 +31,10 @@ Abrí http://localhost:3000. Con `.env.local` tal como viene, la página funcion
 
 | Qué querés cambiar | Dónde |
 |---|---|
-| Montos mensuales / únicos y su impacto | `donation.amounts.mensual` / `donation.amounts.unica` |
+| Montos mensuales / únicos | `donation.amounts.mensual` / `donation.amounts.unica` |
+| Reparto entre programas (65/27/8) y frases de impacto | `fundSplit`, `impactShort`, `impactLong` |
+| Botón "Doná desde el exterior" (PayPal) | `donation.abroad` (`enabled: true` + `url`) |
+| Mención FCEyS – UNMDP (requiere aval de la cátedra) | `trust.showUniversityCredit` |
 | Monto preseleccionado ("Más elegido") | poné `featured: true` en el monto que corresponda (solo uno por frecuencia) |
 | Monto mínimo de "Otro monto" | `donation.minAmount` |
 | Alias y CBU | `donation.transfer` |
@@ -51,7 +54,7 @@ Reemplazá estos archivos por fotos reales **con el mismo nombre** (JPG o PNG, c
 |---|---|---|
 | `public/logo.png` | Logo del header | 400 × 120 (fondo transparente) |
 | `public/hero.jpg` | Foto principal | 1600 × 1000 |
-| `public/programas/etec.jpg`, `mentes-curiosas.jpg`, `adelante-futuro.jpg` | Tarjetas de programas | 800 × 560 |
+| `public/programas/primero-abc-123.jpg`, `jornadas-recreativas.jpg`, `adelante-futuro.jpg` | Tarjetas de programas | 900 × 675 |
 | `public/testimonios/1.jpg`, `2.jpg`, `3.jpg` | Fotos de testimonios | 320 × 320 |
 | `public/og.jpg` | Imagen al compartir el link (WhatsApp, Facebook) | 1200 × 630 |
 
